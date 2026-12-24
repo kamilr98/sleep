@@ -1,6 +1,6 @@
 {
   "name": "Sleep",
-  "short_name": "چرخه خواب",
+  "short_name": "Sleep",
   "description": "محاسبه چرخه‌های ۹۰ دقیقه‌ای خواب برای بیداری نماز صبح",
   "start_url": "./index.html",
   "display": "standalone",
