@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاسبه‌گر چرخه‌های خواب (۹۰ دقیقه‌ای)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+      color: var(--accent);
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="time"],
+    input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .quick-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .results-title {
+      font-size: 0.92rem;
+      margin: 0 0 12px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .cycle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cycle-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cycle-card.ideal {
+      border-color: var(--good);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .cycle-card.after-sunrise {
+      border-color: rgba(239, 68, 68, 0.45);
+      opacity: 0.75;
+    }
+
+    .cycle-time {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: var(--accent);
+      direction: ltr;
+      white-space: nowrap;
+    }
+
+    .cycle-card.ideal .cycle-time {
+      color: var(--good);
+    }
+
+    .cycle-info {
+      text-align: right;
+    }
+
+    .cycle-meta {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .cycle-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 5px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .badge-good {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--good);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warn);
+    }
+
+    .badge-sunrise {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .note {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>محاسبه‌گر چرخه‌های خواب</h1>
+      <p>ذخیره خودکار تنظیمات + محاسبه چرخه‌های ۹۰ دقیقه‌ای</p>
+    </header>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>اوقات امروز (ذخیره خودکار)</span>
+        <button class="reset-btn" onclick="resetDefaults()">بازنشانی</button>
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="fajr-time">اذان صبح امروز:</label>
+          <input type="time" id="fajr-time" value="05:55" oninput="syncAndCalc()" />
+        </div>
+        <div class="input-group">
+          <label for="sunrise-time">طلوع آفتاب امروز:</label>
+          <input type="time" id="sunrise-time" value="07:25" oninput="syncAndCalc()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-wake" onclick="switchMode('wake')">
+        کی بخوابم؟ (هدف: بیداری)
+      </button>
+      <button class="tab-btn" id="tab-sleep" onclick="switchMode('sleep')">
+        کی بیدار شوم؟ (هدف: خواب)
+      </button>
+    </div>
+
+    <div class="panel">
+      <div class="input-group" id="group-wake">
+        <label for="wake-time">ساعت بیداری / زنگ هدف:</label>
+        <input type="time" id="wake-time" value="06:40" oninput="saveAndCalc()" />
+        <div class="quick-btns">
+          <button class="quick-btn" id="btn-fajr" onclick="useFajr()">اذان امروز</button>
+          <button class="quick-btn" onclick="setTime('wake-time', '06:40')">زنگ ۰۶:۴۰</button>
+          <button class="quick-btn" id="btn-sunrise" onclick="useSunrise()">طلوع امروز</button>
+        </div>
+      </div>
+
+      <div class="input-group" id="group-sleep" style="display: none;">
+        <label for="sleep-time">ساعتی که به رختخواب می‌روید:</label>
+        <input type="time" id="sleep-time" value="03:00" oninput="saveAndCalc()" />
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setSleepNow()">الان می‌خوابم</button>
+          <button class="quick-btn" onclick="setTime('sleep-time', '01:55')">۰۱:۵۵</button>
+          <button class="quick-btn" onclick="setTime('sleep-time', '03:00')">۰۳:۰۰</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="fall-asleep">زمان تقریبی تا به خواب رفتن (دقیقه):</label>
+        <input type="number" id="fall-asleep" value="20" min="0" max="120" oninput="saveAndCalc()" />
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="results-title" id="results-title">نتایج پیشنهادی:</h2>
+      <div class="cycle-list" id="results"></div>
+      <div class="note" id="summary-note"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sleep_cycle_calc_v1';
+    const DEFAULTS = {
+      mode: 'wake',
+      fajr: '05:55',
+      sunrise: '07:25',
+      wake: '06:40',
+      sleep: '03:00',
+      fallAsleep: 20
+    };
+
+    let currentMode = DEFAULTS.mode;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULTS };
+        return { ...DEFAULTS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULTS };
+      }
+    }
+
+    function saveState() {
+      try {
+        const state = {
+          mode: currentMode,
+          fajr: document.getElementById('fajr-time').value || DEFAULTS.fajr,
+          sunrise: document.getElementById('sunrise-time').value || DEFAULTS.sunrise,
+          wake: document.getElementById('wake-time').value || DEFAULTS.wake,
+          sleep: document.getElementById('sleep-time').value || DEFAULTS.sleep,
+          fallAsleep: parseInt(document.getElementById('fall-asleep').value, 10) || 0
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function applyState(state) {
+      currentMode = state.mode;
+      document.getElementById('fajr-time').value = state.fajr;
+      document.getElementById('sunrise-time').value = state.sunrise;
+      document.getElementById('wake-time').value = state.wake;
+      document.getElementById('sleep-time').value = state.sleep;
+      document.getElementById('fall-asleep').value = state.fallAsleep;
+
+      document.getElementById('tab-wake').classList.toggle('active', currentMode === 'wake');
+      document.getElementById('tab-sleep').classList.toggle('active', currentMode === 'sleep');
+      document.getElementById('group-wake').style.display = currentMode === 'wake' ? 'block' : 'none';
+      document.getElementById('group-sleep').style.display = currentMode === 'sleep' ? 'block' : 'none';
+    }
+
+    function resetDefaults() {
+      localStorage.removeItem(STORAGE_KEY);
+      applyState(DEFAULTS);
+      syncAndCalc();
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      let mins = ((totalMins % 1440) + 1440) % 1440;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h} ساعت` : `${h} ساعت و ${m} دقیقه`;
+    }
+
+    function saveAndCalc() {
+      saveState();
+      calculate();
+    }
+
+    function syncAndCalc() {
+      const fajrVal = document.getElementById('fajr-time').value || DEFAULTS.fajr;
+      const sunriseVal = document.getElementById('sunrise-time').value || DEFAULTS.sunrise;
+      document.getElementById('btn-fajr').textContent = `اذان (${fajrVal})`;
+      document.getElementById('btn-sunrise').textContent = `طلوع (${sunriseVal})`;
+      saveAndCalc();
+    }
+
+    function useFajr() {
+      setTime('wake-time', document.getElementById('fajr-time').value || DEFAULTS.fajr);
+    }
+
+    function useSunrise() {
+      setTime('wake-time', document.getElementById('sunrise-time').value || DEFAULTS.sunrise);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-wake').classList.toggle('active', mode === 'wake');
+      document.getElementById('tab-sleep').classList.toggle('active', mode === 'sleep');
+      document.getElementById('group-wake').style.display = mode === 'wake' ? 'block' : 'none';
+      document.getElementById('group-sleep').style.display = mode === 'sleep' ? 'block' : 'none';
+      saveAndCalc();
+    }
+
+    function setTime(id, val) {
+      document.getElementById(id).value = val;
+      saveAndCalc();
+    }
+
+    function setSleepNow() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      setTime('sleep-time', `${hh}:${mm}`);
+    }
+
+    function calculate() {
+      const fallAsleep = parseInt(document.getElementById('fall-asleep').value, 10) || 0;
+      const fajrStr = document.getElementById('fajr-time').value || DEFAULTS.fajr;
+      const sunriseStr = document.getElementById('sunrise-time').value || DEFAULTS.sunrise;
+      const sunriseMins = timeToMinutes(sunriseStr);
+
+      const resultsEl = document.getElementById('results');
+      const titleEl = document.getElementById('results-title');
+      const noteEl = document.getElementById('summary-note');
+      resultsEl.innerHTML = '';
+
+      if (currentMode === 'wake') {
+        const wakeStr = document.getElementById('wake-time').value;
+        if (!wakeStr) return;
+        const wakeMins = timeToMinutes(wakeStr);
+        titleEl.textContent = `برای بیداری در ساعت ${wakeStr}، در یکی از این ساعت‌ها به رختخواب بروید:`;
+
+        const cycles = [6, 5, 4, 3, 2];
+        cycles.forEach((c) => {
+          const sleepDuration = c * 90;
+          const bedTimeMins = wakeMins - sleepDuration - fallAsleep;
+          const actualSleepMins = wakeMins - sleepDuration;
+
+          const isIdeal = c === 5 || c === 4;
+          const badge = isIdeal
+            ? `<span class="badge badge-good">ایده‌آل</span>`
+            : c <= 2
+            ? `<span class="badge badge-warn">کم‌خوابی</span>`
+            : '';
+
+          const card = document.createElement('div');
+          card.className = `cycle-card ${isIdeal ? 'ideal' : ''}`;
+          card.innerHTML = `
+            <div class="cycle-info">
+              <div class="cycle-meta">${c} چرخه کامل (${formatDuration(sleepDuration)} خواب) ${badge}</div>
+              <div class="cycle-sub">شروع خواب واقعی: ${minutesToTime(actualSleepMins)}</div>
+            </div>
+            <div class="cycle-time">${minutesToTime(bedTimeMins)}</div>
+          `;
+          resultsEl.appendChild(card);
+        });
+
+        noteEl.textContent = `اذان: ${fajrStr} | طلوع: ${sunriseStr} | زمان به خواب رفتن: ${fallAsleep} دقیقه (تغییرات شما به صورت خودکار ذخیره می‌شوند).`;
+      } else {
+        const sleepStr = document.getElementById('sleep-time').value;
+        if (!sleepStr) return;
+        const bedMins = timeToMinutes(sleepStr);
+        const actualSleepMins = bedMins + fallAsleep;
+        titleEl.textContent = `اگر ساعت ${sleepStr} به رختخواب بروید (خواب واقعی ${minutesToTime(actualSleepMins)}):`;
+
+        const cycles = [1, 2, 3, 4, 5, 6];
+        cycles.forEach((c) => {
+          const sleepDuration = c * 90;
+          const wakeTimeMins = actualSleepMins + sleepDuration;
+          const normalizedWake = ((wakeTimeMins % 1440) + 1440) % 1440;
+          const isAfterSunrise = normalizedWake > sunriseMins && normalizedWake < 720;
+
+          const isIdeal = (c === 4 || c === 5) && !isAfterSunrise;
+          let badge = '';
+          if (isAfterSunrise) {
+            badge = `<span class="badge badge-sunrise">بعد از طلوع</span>`;
+          } else if (isIdeal) {
+            badge = `<span class="badge badge-good">مناسب</span>`;
+          } else if (c <= 2) {
+            badge = `<span class="badge badge-warn">کوتاه</span>`;
+          }
+
+          const card = document.createElement('div');
+          card.className = `cycle-card ${isIdeal ? 'ideal' : ''} ${isAfterSunrise ? 'after-sunrise' : ''}`;
+          card.innerHTML = `
+            <div class="cycle-info">
+              <div class="cycle-meta">پایان چرخه ${c} (${formatDuration(sleepDuration)} خواب) ${badge}</div>
+              <div class="cycle-sub">زمان به خواب رفتن: ${fallAsleep} دقیقه</div>
+            </div>
+            <div class="cycle-time">${minutesToTime(wakeTimeMins)}</div>
+          `;
+          resultsEl.appendChild(card);
+        });
+
+        noteEl.textContent = `اذان: ${fajrStr} | طلوع: ${sunriseStr} (تمام تنظیمات به صورت خودکار در مرورگر ذخیره می‌شوند).`;
+      }
+    }
+
+    // اجرای اولیه با بازیابی داده‌های ذخیره‌شده
+    const initialState = loadState();
+    applyState(initialState);
+    syncAndCalc();
+  </script>
+</body>
+</html>
